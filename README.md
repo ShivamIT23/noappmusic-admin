@@ -8,7 +8,7 @@ Separate React + Vite admin dashboard located **outside** `Collab_Spotify_Projec
 - **Menu Links:** Add, edit, or remove top navigation links.
 - **Pricing Plans:** Edit plan names, monthly prices, descriptions, and features list.
 - **Footer:** Copyright text and footer links.
-- **Publish / API:** Auto-saves in `localStorage`, supports **Export / Import `site-content.json`**, and can push directly to `PUT /api/admin/site-content/default`.
+- **Live Backend Save:** Sign in with your admin account (stored in D1 `admins` table) or `ADMIN_API_TOKEN`, then edit & save directly to Cloudflare D1 (`site_content`, `pricing_plans`) with full activity logging (`admin_audit_logs`).
 
 ## Run Locally
 ```bash
