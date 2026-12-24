@@ -29,7 +29,7 @@ export default function App() {
   const [token, setToken] = useState(() => sessionStorage.getItem(TOKEN_KEY) || '');
   const [admin, setAdmin] = useState(null);
   const [authStatus, setAuthStatus] = useState({ loading: true, needsSetup: false, hasTokenAuth: false, d1: true });
-  const [loginMode, setLoginMode] = useState('password'); // 'password' | 'setup' | 'token'
+  const [loginMode, setLoginMode] = useState('password'); // 'password' | 'setup'
   const [loginError, setLoginError] = useState('');
   const [loginBusy, setLoginBusy] = useState(false);
 
@@ -150,22 +150,6 @@ export default function App() {
     setLoginBusy(true);
     localStorage.setItem(API_URL_KEY, baseUrl);
     try {
-      if (loginMode === 'token') {
-        const t = formToken.trim();
-        const res = await fetch(`${baseUrl}/api/admin/auth/me`, { headers: authHeaders(t) });
-        const data = await res.json();
-        if (!res.ok || !data?.admin) {
-          setLoginError(data?.error || 'Invalid admin token');
-          return;
-        }
-        sessionStorage.setItem(TOKEN_KEY, t);
-        setToken(t);
-        setAdmin(data.admin);
-        await loadWorkspace(t);
-        notify('Signed in with admin token');
-        return;
-      }
-
       const endpoint = loginMode === 'setup' ? '/api/admin/auth/setup' : '/api/admin/auth/login';
       const payload =
         loginMode === 'setup'
@@ -191,6 +175,7 @@ export default function App() {
       setToken(data.token);
       setAdmin(data.admin);
       setFormPassword('');
+      setFormToken('');
       await loadWorkspace(data.token);
       notify(loginMode === 'setup' ? 'Admin account created!' : 'Signed in!');
     } catch {
@@ -294,16 +279,9 @@ export default function App() {
           </div>
           <p className="login-sub">
             {loginMode === 'setup'
-              ? 'Create your first admin account stored in Cloudflare D1.'
-              : loginMode === 'token'
-                ? 'Sign in with your backend ADMIN_API_TOKEN.'
-                : 'Sign in to manage site content, pricing, and settings live.'}
+              ? 'First-time setup: create your admin email & password.'
+              : 'Sign in with your admin email & password.'}
           </p>
-
-          <div className="field">
-            <label>Backend API URL</label>
-            <input value={apiUrl} onChange={e => setApiUrl(e.target.value)} required />
-          </div>
 
           {loginMode === 'setup' && (
             <div className="field">
@@ -312,39 +290,35 @@ export default function App() {
             </div>
           )}
 
-          {loginMode !== 'token' && (
-            <>
-              <div className="field">
-                <label>Email</label>
-                <input
-                  type="email"
-                  value={formEmail}
-                  onChange={e => setFormEmail(e.target.value)}
-                  placeholder="admin@noappmusic.online"
-                  required
-                />
-              </div>
-              <div className="field">
-                <label>Password</label>
-                <input
-                  type="password"
-                  value={formPassword}
-                  onChange={e => setFormPassword(e.target.value)}
-                  minLength={loginMode === 'setup' ? 8 : 1}
-                  required
-                />
-              </div>
-            </>
-          )}
+          <div className="field">
+            <label>Email</label>
+            <input
+              type="email"
+              value={formEmail}
+              onChange={e => setFormEmail(e.target.value)}
+              placeholder="admin@noappmusic.online"
+              required
+            />
+          </div>
+          <div className="field">
+            <label>Password</label>
+            <input
+              type="password"
+              value={formPassword}
+              onChange={e => setFormPassword(e.target.value)}
+              minLength={loginMode === 'setup' ? 8 : 1}
+              required
+            />
+          </div>
 
-          {(loginMode === 'token' || (loginMode === 'setup' && authStatus.hasTokenAuth)) && (
+          {loginMode === 'setup' && authStatus.hasTokenAuth && (
             <div className="field">
-              <label>Admin API Token</label>
+              <label>Setup Token (one-time, from backend ADMIN_API_TOKEN)</label>
               <input
                 type="password"
                 value={formToken}
                 onChange={e => setFormToken(e.target.value)}
-                placeholder="ADMIN_API_TOKEN from backend env"
+                placeholder="Paste ADMIN_API_TOKEN once"
                 required
               />
             </div>
@@ -360,23 +334,17 @@ export default function App() {
                 : 'Sign In'}
           </button>
 
-          <div className="login-links">
-            {authStatus.needsSetup && loginMode !== 'setup' && (
-              <button type="button" className="link-btn" onClick={() => setLoginMode('setup')}>
-                First-time setup
+          {authStatus.needsSetup && (
+            <div className="login-links">
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => setLoginMode(loginMode === 'setup' ? 'password' : 'setup')}
+              >
+                {loginMode === 'setup' ? 'Already created an account? Sign in' : 'First-time setup'}
               </button>
-            )}
-            {loginMode !== 'password' && (
-              <button type="button" className="link-btn" onClick={() => setLoginMode('password')}>
-                Email login
-              </button>
-            )}
-            {loginMode !== 'token' && (
-              <button type="button" className="link-btn" onClick={() => setLoginMode('token')}>
-                Use API token
-              </button>
-            )}
-          </div>
+            </div>
+          )}
         </form>
         {toast && <div className="toast">{toast}</div>}
       </div>
