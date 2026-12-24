@@ -485,6 +485,14 @@ export default function App() {
                     <label>Pricing Line Under Button</label>
                     <input value={content.hero.priceNote} onChange={e => updateHero('priceNote', e.target.value)} />
                   </div>
+                  <div className="field">
+                    <label>Highlighted Text (links to /pricing)</label>
+                    <input
+                      value={content.hero.priceHighlight || ''}
+                      placeholder="e.g. ₹50/mo or $4.99/mo"
+                      onChange={e => updateHero('priceHighlight', e.target.value)}
+                    />
+                  </div>
                 </>
               )}
 
@@ -714,7 +722,38 @@ export default function App() {
                       {content.hero.primaryButtonText}
                     </span>
                     <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 8 }}>
-                      {content.hero.priceNote}
+                      {(() => {
+                        const note = content.hero.priceNote || '';
+                        const hl = (content.hero.priceHighlight || '').trim();
+                        if (hl && note.includes(hl)) {
+                          const i = note.indexOf(hl);
+                          return (
+                            <>
+                              {note.slice(0, i)}
+                              <span style={{ color: accent, fontWeight: 700 }}>{hl}</span>
+                              {note.slice(i + hl.length)}
+                            </>
+                          );
+                        }
+                        if (hl) {
+                          return (
+                            <>
+                              {note} <span style={{ color: accent, fontWeight: 700 }}>{hl}</span>
+                            </>
+                          );
+                        }
+                        const m = note.match(/([$₹€£]\s?\d+(?:\.\d{1,2})?(?:\s*\/\s*\w+)?)/);
+                        if (m && m.index !== undefined) {
+                          return (
+                            <>
+                              {note.slice(0, m.index)}
+                              <span style={{ color: accent, fontWeight: 700 }}>{m[0]}</span>
+                              {note.slice(m.index + m[0].length)}
+                            </>
+                          );
+                        }
+                        return note;
+                      })()}
                     </div>
                   </div>
                   <img src={content.hero.heroImageUrl} alt="Hero preview" />
