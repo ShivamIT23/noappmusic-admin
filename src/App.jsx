@@ -25,10 +25,10 @@ function formatDate(ts) {
 }
 
 export default function App() {
-  const [apiUrl, setApiUrl] = useState(() => localStorage.getItem(API_URL_KEY) || DEFAULT_API_URL);
+  const [apiUrl] = useState(DEFAULT_API_URL);
   const [token, setToken] = useState(() => sessionStorage.getItem(TOKEN_KEY) || '');
   const [admin, setAdmin] = useState(null);
-  const [authStatus, setAuthStatus] = useState({ loading: true, needsSetup: false, hasTokenAuth: false, d1: true });
+  const [authStatus, setAuthStatus] = useState({ loading: true, needsSetup: false, hasTokenAuth: true, d1: true, error: '' });
   const [loginMode, setLoginMode] = useState('password'); // 'password' | 'setup'
   const [loginError, setLoginError] = useState('');
   const [loginBusy, setLoginBusy] = useState(false);
@@ -99,19 +99,27 @@ export default function App() {
   );
 
   const checkStatus = useCallback(async () => {
-    setAuthStatus(prev => ({ ...prev, loading: true }));
+    setAuthStatus(prev => ({ ...prev, loading: true, error: '' }));
     try {
-      const res = await fetch(`${baseUrl}/api/admin/auth/status`);
+      const res = await fetch(`${baseUrl}/api/admin/auth/status`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       setAuthStatus({
         loading: false,
         needsSetup: Boolean(data.needsSetup),
         hasTokenAuth: Boolean(data.hasTokenAuth),
-        d1: Boolean(data.d1)
+        d1: Boolean(data.d1),
+        error: ''
       });
       if (data.needsSetup) setLoginMode('setup');
-    } catch {
-      setAuthStatus({ loading: false, needsSetup: false, hasTokenAuth: false, d1: false });
+    } catch (err) {
+      setAuthStatus({
+        loading: false,
+        needsSetup: true,
+        hasTokenAuth: true,
+        d1: false,
+        error: `Could not check server status (${err?.message || 'network error'}).`
+      });
     }
   }, [baseUrl]);
 
@@ -311,7 +319,7 @@ export default function App() {
             />
           </div>
 
-          {loginMode === 'setup' && authStatus.hasTokenAuth && (
+          {loginMode === 'setup' && (
             <div className="field">
               <label>Setup Token (one-time, from backend ADMIN_API_TOKEN)</label>
               <input
@@ -319,11 +327,12 @@ export default function App() {
                 value={formToken}
                 onChange={e => setFormToken(e.target.value)}
                 placeholder="Paste ADMIN_API_TOKEN once"
-                required
+                required={authStatus.hasTokenAuth}
               />
             </div>
           )}
 
+          {authStatus.error && <div className="login-error">{authStatus.error}</div>}
           {loginError && <div className="login-error">{loginError}</div>}
 
           <button type="submit" className="btn btn-primary" disabled={loginBusy || authStatus.loading}>
