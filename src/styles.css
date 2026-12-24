@@ -51,6 +51,14 @@ body {
   background: var(--accent);
 }
 
+.brand-logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
 .nav-list {
   display: flex;
   flex-direction: column;

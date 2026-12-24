@@ -289,7 +289,7 @@ export default function App() {
       <div className="login-shell" style={{ '--accent': accent }}>
         <form className="login-card" onSubmit={handleLogin}>
           <div className="brand">
-            <span className="brand-dot" />
+            <img src="/image/logo.svg" alt="NoAppMusic" className="brand-logo" />
             <span>NoAppMusic Admin</span>
           </div>
           <p className="login-sub">
@@ -387,7 +387,7 @@ export default function App() {
     <div className="admin-shell" style={{ '--accent': accent }}>
       <aside className="admin-sidebar">
         <div className="brand">
-          <span className="brand-dot" />
+          <img src="/image/logo.svg" alt="NoAppMusic" className="brand-logo" />
           <span>NoAppMusic Admin</span>
         </div>
         <div className="nav-list">
